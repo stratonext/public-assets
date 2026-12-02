@@ -1,0 +1,41 @@
+name: Validate templates
+
+# Checks every gallery template against the template schema the StratoNext platform
+# serves, and checks that templates/index.json lists exactly those templates.
+on:
+  pull_request:
+    paths:
+      - "templates/**"
+      - "scripts/validate-templates.mjs"
+      - ".github/workflows/validate-templates.yml"
+  push:
+    branches: [main]
+    paths:
+      - "templates/**"
+      - "scripts/validate-templates.mjs"
+      - ".github/workflows/validate-templates.yml"
+  workflow_dispatch:
+    inputs:
+      schema_url:
+        description: Template schema to validate against (defaults to production)
+        required: false
+        default: https://api.prod.stratonext.com/v1/templates/schema
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install validator dependencies
+        run: npm install --no-save --no-package-lock --prefix scripts ajv@8.20.0 yaml@2.9.1
+      - name: Validate templates and manifest
+        env:
+          TEMPLATE_SCHEMA_URL: ${{ inputs.schema_url || 'https://api.prod.stratonext.com/v1/templates/schema' }}
+        run: node scripts/validate-templates.mjs

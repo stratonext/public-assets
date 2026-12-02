@@ -1,3 +1,5 @@
 .claude
 .zed
-.github
+.github/*
+!.github/workflows/
+node_modules
