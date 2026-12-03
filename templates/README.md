@@ -75,3 +75,15 @@ with a clear `description` is still the right default.
      "path": "templates/<cloudProvider>/<id>.yaml"
    }
    ```
+
+## Checking your template
+
+Every pull request that touches `templates/` runs a check that validates each
+template against the schema and makes sure `index.json` lists exactly the
+template files, with matching `id`, `name`, `description`, `cloudProvider`, and
+`category`. To run the same check locally (Node 22):
+
+```bash
+npm install --no-save --no-package-lock --prefix scripts ajv@8.20.0 yaml@2.9.1
+node scripts/validate-templates.mjs
+```
